@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <h1>➕ List a Product</h1>
+      <p>Add a new shoe to the SY Traders marketplace.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_product') }}" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Shoe Name *</label>
+          <input type="text" name="name" placeholder="e.g. Nike Air Max Kids" required />
+        </div>
+        <div class="form-group">
+          <label>Brand *</label>
+          <input type="text" name="brand" placeholder="e.g. Nike" required />
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select name="category" required>
+            <option value="">Select category</option>
+            <option>Sports</option>
+            <option>School</option>
+            <option>Casual</option>
+            <option>Infant</option>
+            <option>Formal</option>
+            <option>Sandals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Size (UK) *</label>
+          <select name="size" required>
+            <option value="">Select size</option>
+            {% for s in ['UK 1','UK 2','UK 3','UK 4','UK 5','UK 6','UK 7','UK 8'] %}
+            <option>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Color *</label>
+          <input type="text" name="color" placeholder="e.g. White/Red" required />
+        </div>
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" name="price" placeholder="e.g. 999" min="1" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label>Stock (pairs) *</label>
+          <input type="number" name="stock" placeholder="e.g. 20" min="0" required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('my_products') }}" class="btn-outline">Cancel</a>
+        <button type="submit" class="btn-primary">Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

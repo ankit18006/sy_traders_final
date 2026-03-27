@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Shop Kids Shoes{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ─────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-tag">New Season Arrivals</p>
+    <h1 class="hero-title">Happy Feet<br/>Start Here.</h1>
+    <p class="hero-sub">Premium kids' footwear — crafted for comfort, built for adventure.</p>
+    <a href="#shop" class="btn-primary">Shop Now</a>
+  </div>
+  <div class="hero-art">
+    <div class="shoe-float">👟</div>
+    <div class="shoe-float-2">👞</div>
+    <div class="shoe-float-3">🥾</div>
+  </div>
+</section>
+
+<!-- ── FILTER BAR ─────────────────────────── -->
+<section class="shop-section" id="shop">
+  <form method="GET" action="{{ url_for('home') }}" class="filter-bar">
+    <input type="text" name="search" placeholder="🔍 Search shoes…" value="{{ search }}" />
+
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if c == selected_cat %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="brand">
+      <option value="">All Brands</option>
+      {% for b in brands %}
+        <option value="{{ b }}" {% if b == selected_brand %}selected{% endif %}>{{ b }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="sort">
+      <option value="name"  {% if selected_sort=='name'  %}selected{% endif %}>Sort: Name</option>
+      <option value="price" {% if selected_sort=='price' %}selected{% endif %}>Sort: Price</option>
+      <option value="brand" {% if selected_sort=='brand' %}selected{% endif %}>Sort: Brand</option>
+    </select>
+
+    <button type="submit" class="btn-primary">Filter</button>
+    <a href="{{ url_for('home') }}" class="btn-outline">Reset</a>
+  </form>
+
+  <!-- ── PRODUCT GRID ──────────────────────── -->
+  {% if products %}
+    <div class="products-grid">
+      {% for p in products %}
+      <div class="product-card">
+        <div class="product-thumb">
+          <span class="product-emoji">
+            {% if p['category'] == 'Sports'  %}🏃{% elif p['category'] == 'School'  %}🎒
+            {% elif p['category'] == 'Infant' %}🍼{% elif p['category'] == 'Casual'  %}😎
+            {% else %}👟{% endif %}
+          </span>
+          {% if p['stock'] < 5 %}
+            <span class="badge-low">Low Stock</span>
+          {% endif %}
+        </div>
+        <div class="product-info">
+          <span class="product-cat">{{ p['category'] }}</span>
+          <h3 class="product-name">{{ p['name'] }}</h3>
+          <p class="product-meta">
+            <span>{{ p['brand'] }}</span>
+            <span class="dot">·</span>
+            <span>Size {{ p['size'] }}</span>
+            <span class="dot">·</span>
+            <span>{{ p['color'] }}</span>
+          </p>
+          <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f"|format(p['price']) }}</span>
+            <a href="{{ url_for('product_detail', pid=p['id']) }}" class="btn-card">View</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>No products found</h3>
+      <p>Try different filters or <a href="{{ url_for('home') }}">browse all shoes</a>.</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- ── FEATURES STRIP ──────────────────────── -->
+<section class="features-strip">
+  <div class="feature"><span>🚚</span><strong>Free Delivery</strong><p>On orders above ₹999</p></div>
+  <div class="feature"><span>🔄</span><strong>Easy Returns</strong><p>7-day hassle-free return</p></div>
+  <div class="feature"><span>🔒</span><strong>Secure Payment</strong><p>100% safe checkout</p></div>
+  <div class="feature"><span>⭐</span><strong>Quality Assured</strong><p>Branded footwear only</p></div>
+</section>
+
+{% endblock %}

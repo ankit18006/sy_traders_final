@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="dash-page">
+  <div class="dash-header">
+    <h1>👋 Hello, {{ session.username }}!</h1>
+    <p>Here's a summary of your orders on SY Traders.</p>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-body">
+        <p class="stat-label">Total Orders</p>
+        <p class="stat-value">{{ orders|length }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-body">
+        <p class="stat-label">Total Spent</p>
+        <p class="stat-value">₹{{ "%.2f"|format(total_spent) }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-body">
+        <p class="stat-label">Pending</p>
+        <p class="stat-value">{{ pending }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-body">
+        <p class="stat-label">Delivered</p>
+        <p class="stat-value">{{ delivered }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2>Order History</h2>
+      <a href="{{ url_for('home') }}" class="btn-primary">+ Shop More</a>
+    </div>
+    {% if orders %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Product</th><th>Brand</th><th>Color</th>
+            <th>Qty</th><th>Total</th><th>Status</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td>{{ o['id'] }}</td>
+            <td>{{ o['pname'] }}</td>
+            <td>{{ o['brand'] }}</td>
+            <td>{{ o['color'] }}</td>
+            <td>{{ o['quantity'] }}</td>
+            <td>₹{{ "%.2f"|format(o['total_price']) }}</td>
+            <td><span class="status-badge status-{{ o['status']|lower }}">{{ o['status'] }}</span></td>
+            <td>{{ o['order_date'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <h3>No orders yet</h3>
+        <p><a href="{{ url_for('home') }}">Start shopping</a> to see your orders here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

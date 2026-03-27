@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">✨</div>
+      <h1>Create Account</h1>
+      <p>Join SY Traders and start shopping</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate id="regForm">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Choose a username"
+               required minlength="3" autocomplete="username" />
+        <small class="form-hint">Minimum 3 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com"
+               required autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-eye">
+          <input type="password" id="password" name="password" placeholder="Min 6 characters"
+                 required minlength="6" autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="togglePwd('password', this)">👁</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm">Confirm Password</label>
+        <div class="input-eye">
+          <input type="password" id="confirm" name="confirm" placeholder="Re-enter password"
+                 required autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="togglePwd('confirm', this)">👁</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary full-width">Create Account</button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePwd(id, btn) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  // Client-side password match check before submit
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    const pw  = document.getElementById('password').value;
+    const cfm = document.getElementById('confirm').value;
+    if (pw !== cfm) {
+      e.preventDefault();
+      alert('Passwords do not match!');
+    }
+  });
+</script>
+{% endblock %}

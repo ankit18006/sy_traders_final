@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Manage Products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body class="admin-body">
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><span>👟</span><span>SY Traders</span></div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('admin_panel') }}"    class="sidebar-link">📊 Overview</a>
+    <a href="{{ url_for('admin_products') }}" class="sidebar-link active">🗂 Manage Stock</a>
+    <a href="{{ url_for('add_product') }}"    class="sidebar-link">➕ Add Product</a>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="sidebar-user">{{ session.username }}</span>
+    <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+  </div>
+</aside>
+
+<div class="admin-main">
+  <header class="admin-topbar">
+    <h1>Product Inventory</h1>
+    <a href="{{ url_for('add_product') }}" class="btn-primary">+ Add Product</a>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}<button onclick="this.parentElement.remove()">✕</button></div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <section class="admin-section" style="margin-top:0">
+    <div class="table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Brand</th><th>Category</th>
+              <th>Size</th><th>Color</th><th>Price</th><th>Stock</th><th>Owner</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>{{ p['id'] }}</td>
+            <td><strong>{{ p['name'] }}</strong></td>
+            <td>{{ p['brand'] }}</td>
+            <td>{{ p['category'] }}</td>
+            <td>{{ p['size'] }}</td>
+            <td>{{ p['color'] }}</td>
+            <td>₹{{ "%.2f"|format(p['price']) }}</td>
+            <td><span {% if p['stock'] < 5 %}class="low-stock"{% endif %}>{{ p['stock'] }}</span></td>
+            <td>{{ p['owner'] or '—' }}</td>
+            <td class="action-cell">
+              <a href="{{ url_for('edit_product', pid=p['id']) }}" class="btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('delete_product', pid=p['id']) }}"
+                    onsubmit="return confirm('Delete this product?')">
+                <button type="submit" class="btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>

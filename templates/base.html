@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SY Traders{% endblock %} — Kids Shoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────── -->
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('home') }}">
+    <span class="brand-icon">👟</span>
+    <span class="brand-text">SY <em>Traders</em></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="{{ url_for('home') }}" {% if request.endpoint=='home' %}class="active"{% endif %}>Shop</a></li>
+
+    {% if session.user_id %}
+      {% if session.role != 'admin' %}
+        <li><a href="{{ url_for('user_dashboard') }}" {% if request.endpoint=='user_dashboard' %}class="active"{% endif %}>My Orders</a></li>
+        <li><a href="{{ url_for('my_products') }}"   {% if request.endpoint=='my_products'    %}class="active"{% endif %}>My Products</a></li>
+        <li><a href="{{ url_for('add_product') }}"   {% if request.endpoint=='add_product'    %}class="active"{% endif %}>+ Sell</a></li>
+      {% endif %}
+      <li class="nav-user">
+        <span class="avatar">{{ session.username[0]|upper }}</span>
+        <span class="nav-username">{{ session.username }}</span>
+      </li>
+      <li><a href="{{ url_for('logout') }}" class="btn-nav-outline">Logout</a></li>
+    {% else %}
+      <li><a href="{{ url_for('login') }}"    class="btn-nav-outline">Login</a></li>
+      <li><a href="{{ url_for('register') }}" class="btn-nav-solid">Register</a></li>
+    {% endif %}
+  </ul>
+
+  <!-- Hamburger (mobile) -->
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">&#9776;</button>
+</nav>
+
+<!-- ── FLASH MESSAGES ────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}
+          <button onclick="this.parentElement.remove()">&#10005;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── MAIN CONTENT ──────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-brand">👟 SY Traders</p>
+    <p class="footer-sub">Premium Kids Footwear · Est. 2024</p>
+    <p class="footer-copy">&copy; {{ 2024 }} SY Traders. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  function toggleMenu() {
+    document.querySelector('.nav-links').classList.toggle('open');
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }}{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+  <a href="{{ url_for('home') }}" class="back-link">← Back to Shop</a>
+
+  <div class="detail-card">
+    <!-- Left: image / emoji -->
+    <div class="detail-thumb">
+      <div class="detail-emoji">
+        {% if product['category'] == 'Sports'  %}🏃
+        {% elif product['category'] == 'School'  %}🎒
+        {% elif product['category'] == 'Infant' %}🍼
+        {% elif product['category'] == 'Casual'  %}😎
+        {% else %}👟{% endif %}
+      </div>
+      <span class="detail-cat-badge">{{ product['category'] }}</span>
+    </div>
+
+    <!-- Right: info -->
+    <div class="detail-info">
+      <h1>{{ product['name'] }}</h1>
+      <p class="detail-brand">by {{ product['brand'] }}</p>
+
+      <div class="detail-specs">
+        <div class="spec"><span class="spec-label">Size</span><span>{{ product['size'] }}</span></div>
+        <div class="spec"><span class="spec-label">Color</span><span>{{ product['color'] }}</span></div>
+        <div class="spec"><span class="spec-label">Category</span><span>{{ product['category'] }}</span></div>
+        <div class="spec"><span class="spec-label">In Stock</span>
+          <span {% if product['stock'] < 5 %}class="low-stock"{% endif %}>{{ product['stock'] }} pairs</span>
+        </div>
+      </div>
+
+      <div class="detail-price">₹{{ "%.2f"|format(product['price']) }}</div>
+
+      {% if session.user_id and session.role != 'admin' %}
+        {% if product['stock'] > 0 %}
+          <form method="POST" action="{{ url_for('place_order', pid=product['id']) }}" class="order-form">
+            <div class="qty-row">
+              <label for="quantity">Quantity:</label>
+              <input type="number" id="quantity" name="quantity" value="1"
+                     min="1" max="{{ product['stock'] }}" />
+            </div>
+            <button type="submit" class="btn-primary">🛒 Buy Now</button>
+          </form>
+        {% else %}
+          <p class="out-of-stock">Out of Stock</p>
+        {% endif %}
+      {% elif not session.user_id %}
+        <a href="{{ url_for('login') }}" class="btn-primary">Login to Buy</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  {% if related %}
+  <div class="related-section">
+    <h2>Related Shoes</h2>
+    <div class="products-grid">
+      {% for p in related %}
+      <div class="product-card">
+        <div class="product-thumb">
+          <span class="product-emoji">
+            {% if p['category'] == 'Sports' %}🏃{% elif p['category'] == 'School' %}🎒
+            {% elif p['category'] == 'Infant' %}🍼{% else %}👟{% endif %}
+          </span>
+        </div>
+        <div class="product-info">
+          <span class="product-cat">{{ p['category'] }}</span>
+          <h3 class="product-name">{{ p['name'] }}</h3>
+          <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f"|format(p['price']) }}</span>
+            <a href="{{ url_for('product_detail', pid=p['id']) }}" class="btn-card">View</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
